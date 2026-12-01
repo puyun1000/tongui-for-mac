@@ -37,7 +37,7 @@ dist/TongguiMac.app/Contents/MacOS/TongguiMac --self-test
 
 ## 上游来源、改动与许可
 
-上游作者为 [TerryTian-tech](https://github.com/TerryTian-tech)，项目地址：[OpenCC-Traditional-Chinese-characters-according-to-Chinese-government-standards](https://github.com/TerryTian-tech/OpenCC-Traditional-Chinese-characters-according-to-Chinese-government-standards)。版本基于上游 `Transformer(1.5.1)`，并同步到 2026-12-01 的 `main` 提交 [`10bba544b987383626f70440fd8bd417f10fc4b0`](https://github.com/TerryTian-tech/OpenCC-Traditional-Chinese-characters-according-to-Chinese-government-standards/commit/10bba544b987383626f70440fd8bd417f10fc4b0)。
+上游作者为 [TerryTian-tech](https://github.com/TerryTian-tech)，项目地址：[OpenCC-Traditional-Chinese-characters-according-to-Chinese-government-standards](https://github.com/TerryTian-tech/OpenCC-Traditional-Chinese-characters-according-to-Chinese-government-standards)。版本基于上游 `Transformer(1.5.1)`，并同步到 2026-12-01 的 `main` 提交 [`10bba54d3f906df490b3a647f7c832fe4e6c99a4`](https://github.com/TerryTian-tech/OpenCC-Traditional-Chinese-characters-according-to-Chinese-government-standards/commit/10bba54d3f906df490b3a647f7c832fe4e6c99a4)。
 
 项目保留上游源码、Git 历史、规则词典和 [Apache-2.0 许可](LICENSE)。Mac 版增加原生打包、Finder 打开方式、Unicode 文本编码保护、候选歧义标注及 macOS 文件界面；移植说明见 [`macos/README.md`](macos/README.md)，上游完整说明见 [`doc/README-upstream.md`](doc/README-upstream.md)。第三方组件分别遵循各自许可，见 [`macos/THIRD_PARTY_NOTICES.md`](macos/THIRD_PARTY_NOTICES.md)。
 

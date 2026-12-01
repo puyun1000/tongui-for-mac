@@ -28,6 +28,11 @@ def main():
             assert converted in span["candidates"], f"{config}: invalid candidate span"
             checks += 1
         print(f"{config}: output matches OpenCC; {len(result['spans'])} ambiguity span(s)")
+    result = convert_with_ambiguities("卡里", "s2t")
+    assert result["output"] == "卡里"
+    assert any({"卡里", "卡裏"}.issubset(set(span["candidates"])) for span in result["spans"]), result
+    checks += len(result["spans"])
+    print("1.5.1 卡里 / 卡裏 phrase candidates: OK")
     print(f"Ambiguity verification passed: {checks} span(s)")
 
 

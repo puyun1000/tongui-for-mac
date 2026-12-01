@@ -1,0 +1,4 @@
+96fcd19573b2a88bb38a3e1d5b5db5622e23928bef5b1e48c95dfbd4374fb893  TongguiMac-1.5.1-macOS27-arm64.dmg
+43440f0cc83b53ca5fb9fdd4ff02f74d7c43a36d492f6e5c580fdbf4c2d5f39d  TongguiMac-1.5.1-third-party-licenses.zip
+b15967819073261ea02bbd43a4c729911ab5b540889012d52bb5af34c29dea17  BinaryDeploymentTargets.json
+a719ca15e80e35d3c9b04321b7623e4698cc34d1108dd820722f82bae8b30203  Validation-1.5.1.md
