@@ -23,6 +23,20 @@ def run_self_test():
         if actual != expected:
             raise AssertionError(f'{mode}: {source!r} -> {actual!r}; expected {expected!r}')
         print(f'{mode}: {actual}')
+    regressions = [
+        ("t2gov", "㢮㯐㹅揔摠辝𥿉偁尢", "弛橢總總總辭襪偁尢"),
+        ("t2gov_keep_simp", "㢮㯐㹅揔摠辝𥿉偁尢鼍", "弛橢總總總辭襪偁尢鼍"),
+        ("t2s", "㢮偁尢薹闫", "弛偁尢薹闫"),
+        ("v2s", "㢮偁尢闫", "弛偁尢闫"),
+        ("s2t", "不准动 不准走 好困惑 好困难 干聊 扎着 卡里",
+         "不准動 不准走 好困惑 好困難 乾聊 扎着 卡里"),
+        ("t2gov", "不准動 不准走 好困惑 好困難 紮着 卡裏",
+         "不准動 不准走 好困惑 好困難 扎着 卡裏"),
+    ]
+    for mode, source, expected in regressions:
+        actual = OpenCC(mode).convert(source)
+        assert actual == expected, (mode, source, actual, expected)
+    print(f"1.5.1 dictionary regressions: {len(regressions)} cases OK")
     print('OpenCC resources: OK')
 
     with TemporaryDirectory() as directory:
