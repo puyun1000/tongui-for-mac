@@ -8,7 +8,7 @@
 | beautifulsoup4 | 4.15.0 | MIT License |
 | chardet | 7.7.0 | 0BSD |
 | jieba | 0.42.1 | MIT |
-| lxml | 6.1.3 | BSD-3-Clause |
+| lxml | 6.2.1 | BSD-3-Clause |
 | macholib | 1.16.4 | MIT |
 | opencc-data | 1.4.2 | Apache-2.0 |
 | opencc-py | 1.4.2 | Apache-2.0 |

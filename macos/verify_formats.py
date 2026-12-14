@@ -7,6 +7,8 @@ from pathlib import Path
 from docx import Document
 from pdf_oxide import DocumentBuilder, EmbeddedFont, PdfDocument
 
+from excel_converter import convert_excel_file
+from html_converter import convert_html_file
 from doc_converter import convert_docx_file
 from epub_converter import convert_epub_file
 from pdf_converter import convert_pdf_file
@@ -27,6 +29,28 @@ def run(keep_original_name=False):
         result = root / 'result'
         result.mkdir()
 
+        html = root / "sample.html"
+        html.write_text('<p title="啟淨">啟淨</p><script>啟淨</script>', encoding="utf-8")
+        out = convert(convert_html_file, str(html), str(result), "t2gov")
+        assert '<p title="啓净">啓净</p><script>啟淨</script>' == Path(out).read_text()
+        print("HTML: OK")
+        csv = root / "sample.csv"
+        csv.write_text('啟淨,123\n', encoding="utf-8")
+        out = convert(convert_excel_file, str(csv), str(result), "t2gov")
+        assert Path(out).read_text().strip() == '啓净,123'
+        print("CSV: OK")
+        workbook = root / "sample.xlsx"
+        ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+        with zipfile.ZipFile(workbook, "w") as z:
+            z.writestr("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+            z.writestr("xl/workbook.xml", f'<workbook xmlns="{ns}"><sheets><sheet name="啟淨" sheetId="1"/></sheets></workbook>')
+            z.writestr("xl/worksheets/sheet1.xml", f'<worksheet xmlns="{ns}"><sheetData><row><c t="inlineStr"><is><t>啟淨</t></is></c><c><v>123</v></c></row></sheetData></worksheet>')
+        out = convert(convert_excel_file, str(workbook), str(result), "t2gov")
+        with zipfile.ZipFile(out) as z:
+            assert "啓净" in z.read("xl/workbook.xml").decode()
+            assert "啓净" in z.read("xl/worksheets/sheet1.xml").decode()
+            assert "<v>123</v>" in z.read("xl/worksheets/sheet1.xml").decode()
+        print("XLSX: OK")
         plain = root / 'sample.txt'
         plain.write_text('啟淨', encoding='utf-8')
         converted = convert(convert_txt_file, str(plain), str(result), 't2gov')

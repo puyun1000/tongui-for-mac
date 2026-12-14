@@ -13,7 +13,10 @@ from text_tab import AmbiguityOutputEdit, TextConversionWorker
 
 from constants import VERSION
 
-SUPPORTED_EXTENSIONS = {".docx", ".txt", ".md", ".srt", ".ass", ".ssa", ".lrc", ".epub", ".pdf"}
+from excel_converter import convert_excel_file, EXCEL_FILE_EXTENSIONS
+from html_converter import convert_html_file, HTML_FILE_EXTENSIONS
+
+SUPPORTED_EXTENSIONS = {".docx", ".txt", ".md", ".srt", ".ass", ".ssa", ".lrc", ".epub", ".pdf"} | set(EXCEL_FILE_EXTENSIONS) | set(HTML_FILE_EXTENSIONS)
 
 CONVERSION_TYPES = {
     "繁体转规范繁体": "t2gov",
@@ -166,6 +169,14 @@ class ConversionWorker(QThread):
                     except Exception as e:
                         self.log_message.emit(f"处理 {os.path.basename(file_path)} 时出错: {str(e)}")
 
+                elif file_ext in EXCEL_FILE_EXTENSIONS + HTML_FILE_EXTENSIONS:
+                    converter = convert_excel_file if file_ext in EXCEL_FILE_EXTENSIONS else convert_html_file
+                    if converter(file_path, output_folder, self.conversion_type,
+                                 lambda msg: self.log_message.emit(msg),
+                                 lambda: self._is_cancelled,
+                                 force_encoding=self.force_encoding, keep_original_name=keep_name):
+                        success_count += 1
+
                 elif file_ext == '.txt':
                     if convert_txt_file(
                         file_path, output_folder, self.conversion_type,
@@ -270,6 +281,14 @@ class ConversionWorker(QThread):
                     return True
                 else:
                     return False
+            elif file_ext in EXCEL_FILE_EXTENSIONS + HTML_FILE_EXTENSIONS:
+                converter = convert_excel_file if file_ext in EXCEL_FILE_EXTENSIONS else convert_html_file
+                result = converter(self.input_path, self.output_folder, self.conversion_type,
+                                   lambda msg: self.log_message.emit(msg),
+                                   lambda: self._is_cancelled, force_encoding=self.force_encoding)
+                if result:
+                    self.progress_updated.emit(100, "转换完成!")
+                return bool(result)
             elif file_ext == '.txt':
                 result = convert_txt_file(
                     self.input_path, self.output_folder, self.conversion_type,
@@ -362,7 +381,7 @@ class ConversionWorker(QThread):
                 else:
                     return False
             else:
-                self.log_message.emit("错误：不支持的文件格式，仅支持docx、txt、md、srt、ass、ssa、lrc、epub、pdf文件")
+                self.log_message.emit("错误：不支持的文件格式，仅支持docx、txt、md、srt、ass、ssa、lrc、epub、pdf、html、htm、xlsx、xlsm、xltx、xltm、csv文件")
                 return False
 
         # 处理文件夹
@@ -372,7 +391,7 @@ class ConversionWorker(QThread):
                 return False
 
             if not supported_files:
-                self.log_message.emit("在指定文件夹（含子文件夹）中未找到支持的docx、txt、md、srt、ass、ssa、lrc、epub、pdf文件")
+                self.log_message.emit("在指定文件夹（含子文件夹）中未找到支持的docx、txt、md、srt、ass、ssa、lrc、epub、pdf、html、htm、xlsx、xlsm、xltx、xltm、csv文件")
                 return False
 
             self.log_message.emit(f"找到 {len(supported_files)} 个文件待处理")
@@ -409,6 +428,14 @@ class ConversionWorker(QThread):
 
                     except Exception as e:
                         self.log_message.emit(f"处理 {filename} 时出错: {str(e)}")
+
+                elif file_ext in EXCEL_FILE_EXTENSIONS + HTML_FILE_EXTENSIONS:
+                    converter = convert_excel_file if file_ext in EXCEL_FILE_EXTENSIONS else convert_html_file
+                    if converter(file_path, output_folder, self.conversion_type,
+                                 lambda msg: self.log_message.emit(msg),
+                                 lambda: self._is_cancelled,
+                                 force_encoding=self.force_encoding, keep_original_name=keep_name):
+                        success_count += 1
 
                 elif file_ext == '.txt':
                     if convert_txt_file(
@@ -1224,7 +1251,8 @@ class ModernUI(QMainWindow):
         self.batch_type_checkboxes = {}
         options = [("DOCX", [".docx"]), ("TXT", [".txt"]), ("MD", [".md"]),
                    ("SRT", [".srt"]), ("ASS/SSA", [".ass", ".ssa"]), ("LRC", [".lrc"]),
-                   ("EPUB", [".epub"]), ("PDF", [".pdf"])]
+                   ("EPUB", [".epub"]), ("PDF", [".pdf"]),
+                   ("HTML", list(HTML_FILE_EXTENSIONS)), ("Excel/CSV", list(EXCEL_FILE_EXTENSIONS))]
         for i, (name, extensions) in enumerate(options):
             checkbox = QCheckBox(name)
             checkbox.setChecked(any(ext in saved for ext in extensions))
@@ -1341,7 +1369,7 @@ class ModernUI(QMainWindow):
     def browse_input(self):
         paths, _ = QFileDialog.getOpenFileNames(
             self, "选择文件", "",
-            "所有支持的文件 (*.docx *.txt *.md *.srt *.ass *.ssa *.lrc *.epub *.pdf);;文本文件 (*.txt);;Markdown 文件 (*.md);;字幕文件 (*.srt *.ass *.ssa *.lrc);;Word 文档 (*.docx);;EPUB 电子书 (*.epub);;PDF 文件 (*.pdf);;所有文件 (*)"
+            "所有支持的文件 (*.docx *.txt *.md *.srt *.ass *.ssa *.lrc *.epub *.pdf *.html *.htm *.xlsx *.xlsm *.xltx *.xltm *.csv);;文本文件 (*.txt);;Markdown 文件 (*.md);;字幕文件 (*.srt *.ass *.ssa *.lrc);;Word 文档 (*.docx);;EPUB 电子书 (*.epub);;PDF 文件 (*.pdf);;HTML 文件 (*.html *.htm);;Excel/CSV 文件 (*.xlsx *.xlsm *.xltx *.xltm *.csv);;所有文件 (*)"
         )
         if paths:
             self.choose_paths(paths)
