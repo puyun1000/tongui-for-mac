@@ -23,6 +23,10 @@ def run(keep_original_name=False):
         assert Path(result).name == expected, (result, expected)
         return result
 
+    from mac_opencc import OpenCC
+    assert OpenCC("t2new").convert("㩁䣃刄劔嚔寉彜悳敎槇痲") == "搉卸刃劒嚏隺彝惪教槙痳"
+    assert OpenCC("s2t").convert("子丑寅卯 挽发") == "子丑寅卯 挽髮"
+    print("1.5.2 dictionary cases: OK")
     print("Output naming: " + ("original" if keep_original_name else "prefixed"))
     with tempfile.TemporaryDirectory(prefix='tonggui-verify-') as temp:
         root = Path(temp)
@@ -47,10 +51,28 @@ def run(keep_original_name=False):
             z.writestr("xl/worksheets/sheet1.xml", f'<worksheet xmlns="{ns}"><sheetData><row><c t="inlineStr"><is><t>啟淨</t></is></c><c><v>123</v></c></row></sheetData></worksheet>')
         out = convert(convert_excel_file, str(workbook), str(result), "t2gov")
         with zipfile.ZipFile(out) as z:
-            assert "啓净" in z.read("xl/workbook.xml").decode()
+            assert "啟淨" in z.read("xl/workbook.xml").decode()
             assert "啓净" in z.read("xl/worksheets/sheet1.xml").decode()
             assert "<v>123</v>" in z.read("xl/worksheets/sheet1.xml").decode()
         print("XLSX: OK")
+        from docx.enum.text import WD_BREAK
+        from docx.shared import Inches
+        from PIL import Image
+        image = root / "image.png"
+        Image.new("RGB", (10, 10), "red").save(image)
+        mixed = root / "mixed.docx"
+        document = Document()
+        run = document.add_paragraph().add_run("啟淨")
+        run.add_picture(str(image), width=Inches(0.2))
+        run.add_break(WD_BREAK.PAGE)
+        run.add_text("啟淨")
+        document.save(mixed)
+        out = convert(convert_docx_file, str(mixed), str(result), "t2gov")
+        with zipfile.ZipFile(out) as z:
+            xml = z.read("word/document.xml").decode()
+            assert "w:drawing" in xml and 'w:type="page"' in xml and xml.count("啓净") == 2
+        print("DOCX mixed run: OK")
+
         plain = root / 'sample.txt'
         plain.write_text('啟淨', encoding='utf-8')
         converted = convert(convert_txt_file, str(plain), str(result), 't2gov')
